@@ -1,122 +1,85 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react"
+
+const CORES = ["amarelo", "rosa", "verde", "azul"]
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [ideias, setIdeias] = useState([]);
+  const [novaIdeia, setNovaIdeia] = useState("")
+  const [erro, setErro] = useState("")
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
+  const total = ideias.length
+  const feitas = ideias.filter((i) => i.feita).length 
+  function adicionar(e) {
+    e.preventDefault()
+    const texto = novaIdeia.trim()
+
+   if (texto === "") {
+      setErro("Escreva alguma coisa antes de colar a ideia!")
+      return; }
+    if (texto.length < 3) {
+      setErro("Essa ideia está curta demais (mínimo 3 letras).")
+      return; }
+    if (ideias.some((i) => i.texto.toLowerCase() === texto.toLowerCase())) {
+      setErro("Você já anotou essa ideia.")
+      return}
+   const nova = {
+      id: Date.now(),
+      texto,
+      feita: false,
+      cor: CORES[ideias.length % CORES.length], }
+    setIdeias([nova, ...ideias])
+    setNovaIdeia("")
+    setErro("")}
+  function alternar(id) {
+    setIdeias(ideias.map((i) => (i.id === id ? { ...i, feita: !i.feita } : i)))}
+  function remover(id) {
+    setIdeias(ideias.filter((i) => i.id !== id)) }
+return (
+    <main className="painel">
+      <header className="topo">
+        <h1>
+        painel de <span>ideias</span>
+        </h1>
+        <p>anote antes que suma</p>
+      </header>
+
+   <form className="form" onSubmit={adicionar}>
+  <input
+         type="text"
+        value={novaIdeia}
+          onChange={(e) => {
+            setNovaIdeia(e.target.value);
+       if (erro) setErro("")}}
+      placeholder="Qual é a ideia de hoje?"
+    />
+    <button type="submit">colar +</button>
+     </form>  {erro && <p className="erro"> {erro}</p>}
+    <div className="contador">
+      <div>
+       <strong>{total}</strong> {total === 1 ? "ideia" : "ideias"}
+   </div> <div>
+      <strong>{feitas}</strong> {feitas === 1 ? "concluída" : "concluídas"}
+    </div> </div>
+      {total === 0 ? (
+        <p className="vazio">O mural está vazio. Escreva a primeira ideia!s</p> ) : (
+        <ul className="mural">
+          {ideias.map((ideia, idx) => (
+            <li
+              key={ideia.id}
+              className={`nota ${ideia.cor} ${ideia.feita ? "feita" : ""}`}
+              style={{ "--giro": `${idx % 2 === 0 ? -1.5 : 1.8}deg` }}>
+              <label>
+               <input
+               type="checkbox"
+                checked={ideia.feita}
+                 onChange={() => alternar(ideia.id)}
+                />
+                <span className="texto">{ideia.texto}</span>
+        </label>
         <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
-}
-
-export default App
+        className="remover"
+         onClick={() => remover(ideia.id)}
+         aria-label="Remover ideia"
+         ></button>  </li>))}  </ul>)}  
+         </main>)}
+     export default App
