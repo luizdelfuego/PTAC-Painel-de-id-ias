@@ -64,7 +64,7 @@ return (
         <p className="vazio">O mural está vazio. Escreva a primeira ideia!s</p> ) : (
         <ul className="mural">
           {ideias.map((ideia, idx) => (
-            <li
+              <li
               key={ideia.id}
               className={`nota ${ideia.cor} ${ideia.feita ? "feita" : ""}`}
               style={{ "--giro": `${idx % 2 === 0 ? -1.5 : 1.8}deg` }}>
@@ -72,9 +72,8 @@ return (
                <input
                type="checkbox"
                 checked={ideia.feita}
-                 onChange={() => alternar(ideia.id)}
-                />
-                <span className="texto">{ideia.texto}</span>
+                 onChange={() => alternar(ideia.id)}/>
+          <span className="texto">{ideia.texto}</span>
         </label>
         <button
         className="remover"
